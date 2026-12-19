@@ -7,9 +7,9 @@ using namespace std;
 
 int main(){
     vector<vector<float>> mtrx;
-    Matrix::rMatrix(mtrx, 2, 3);
-    for(int i = 0; i < 2; ++i){
-        for(int j = 0; j < 3; ++j){
+    Matrix::rMatrix(mtrx, 8, 10);
+    for(int i = 0; i < 8; ++i){
+        for(int j = 0; j < 10; ++j){
             std::cout << mtrx[i][j] << endl;
         }
     }

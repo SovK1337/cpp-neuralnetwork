@@ -3,7 +3,7 @@
 #include <vector>
 
 namespace Matrix {
-
+    //tests
     void rMatrix(std::vector<std::vector<float>>& matr, std::size_t rows, std::size_t columns){
         matr.resize(rows);
 
@@ -12,5 +12,7 @@ namespace Matrix {
             Operations::rNeuron(matr[i].data(), columns);
         }
     }
+    
+
 
 }
