@@ -1,9 +1,15 @@
 #include "Operations.h"
 #include <cmath>
 #include <cstddef>
+#include <algorithm>
 
 namespace Operations
 {
+    template <typename T, typename U>
+    T leaky_Max(T a, U b){ //normally, ReLU gets max(0, x), so "a" here will be 0
+        if(b > a) return b;
+        return a;
+    }
     //for tests -> not anymore, i'm using it for the kaiming initializer lmoa
     int rNeuron(float vec[], std::size_t size){
         static float x = 3341.8f;
@@ -28,13 +34,22 @@ namespace Operations
                                                         //this uses the W ~ U() variant of the formula
                                                         //also it assumes that you're in the innermost vector
     {
-        rNeuron(vec, size);
+        rNeuron(vec, size); //random values (not normalized, uniform distribution)
         const float b = std::sqrt(6.0f/static_cast<float>(fanIn));
         for(int i = 0; i < size; ++i){
             vec[i] = (2.0f * vec[i] - 1.0f) * b;
         }
     };
+
+    void leakyReLU(float vec[], std::size_t size) //assumes innermost vector
+    {
+        for(int i = 0; i < size; ++i){
+            //does the activation according to the formula
+            vec[i] = leaky_Max<float>(0.01f * vec[i], vec[i]);
+        }
+    }
     
+    //test
     int returnvalue(int a, int b){
         return a + b;
     }
