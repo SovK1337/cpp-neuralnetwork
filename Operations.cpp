@@ -2,15 +2,17 @@
 #include <cmath>
 #include <cstddef>
 #include <algorithm>
+#include <vector>
+#include <stdexcept>
 
 namespace Operations
 {
     template <typename T, typename U>
-    T leaky_Max(T a, U b){ //normally, ReLU gets max(0, x), so "a" here will be 0
+    T myMax(T a, U b){ //normally, ReLU gets max(0, x), so "a" here will be 0
         if(b > a) return b;
         return a;
     }
-    //for tests -> not anymore, i'm using it for the kaiming initializer lmoa
+    //for tests -> not anymore, i'm using it for the kaiming initializer lmoa (wasn't a very good idea)
     int rNeuron(float vec[], std::size_t size){
         static float x = 3341.8f;
         const float a = 9820.7f;
@@ -35,20 +37,59 @@ namespace Operations
                                                         //also it assumes that you're in the innermost vector
     {
         rNeuron(vec, size); //random values (not normalized, uniform distribution)
-        const float b = std::sqrt(6.0f/static_cast<float>(fanIn));
-        for(int i = 0; i < size; ++i){
+        const float b = std::sqrt(6.0f / ((1.0f + pow(0.01f, 2)) * static_cast<float>(fanIn)));
+        for(int i = 0; i < size; ++i)
+        {
             vec[i] = (2.0f * vec[i] - 1.0f) * b;
         }
     };
+
+    void softmax(std::vector<std::vector<float>>& mtrx)
+    {
+        for (auto& row : mtrx)
+        {
+            float sum = 0.0f;
+
+            for (float& x : row) //calculates the exponentials
+            {
+                x = std::exp(x);
+                sum += x;
+            }
+
+            for (float& x : row) //normalizes the values
+            {
+                x /= sum;
+            }
+        }
+    }
 
     void leakyReLU(float vec[], std::size_t size) //assumes innermost vector
     {
         for(int i = 0; i < size; ++i){
             //does the activation according to the formula
-            vec[i] = leaky_Max<float>(0.01f * vec[i], vec[i]);
+            vec[i] = myMax<float>(0.01f * vec[i], vec[i]);
         }
     }
-    
+
+    //this is just the formula all and all
+    float catCrossEntropy(const std::vector<std::vector<float>>& y, const std::vector<std::vector<float>>& predictions)
+    {
+        float loss = 0.0f;
+        const float epsilon = 1e-7f; //epsilon prevents reaching log(0), which is undefined
+
+        for(std::size_t i = 0; i < y.size(); ++i)
+        {
+            for(std::size_t j = 0; j < y[i].size(); ++j)
+            {
+                float p = std::max(epsilon, predictions[i][j]); //"from epsilon to the matrix's element"
+
+                loss -= y[i][j] * std::log(p); //finally translated, this was so confusing
+            }
+        }
+
+        return loss / static_cast<float>(y.size()); //calculates the average between everything
+    }
+
     //test
     int returnvalue(int a, int b){
         return a + b;

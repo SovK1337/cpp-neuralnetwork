@@ -4,6 +4,6 @@
 
 namespace Operations
 {
-    int rNeuron(float vec[], std::size_t size);
-    int returnvalue(int a, int b);
+    void kaimingInit(float vec[], std::size_t size, std::size_t fanIn);
+    void leakyReLU(float vec[], std::size_t size);
 }
