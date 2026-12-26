@@ -63,11 +63,13 @@ namespace Operations
         }
     }
 
-    void leakyReLU(float vec[], std::size_t size) //assumes innermost vector
+    void leakyReLU(std::vector<std::vector<float>> &vec) //size removed for adaptability
     {
-        for(int i = 0; i < size; ++i){
-            //does the activation according to the formula
-            vec[i] = myMax<float>(0.01f * vec[i], vec[i]);
+        for(int i = 0; i < vec.size(); ++i){ //get the size of the whole vector
+            for(int j = 0; j < vec[i].size(); ++j){ //get the size of rows only
+                //does the activation according to the formula
+                vec[i][j] = myMax<float>(0.01f * vec[i][j], vec[i][j]);
+            }
         }
     }
 
